@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DS Elite - Learning Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --sidebar-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --sidebar-w: 320px;
+            --accent: #10b981;
+            --bonus-color: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg-gradient);
+            color: #1e293b;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--sidebar-bg);
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .header {
+            padding: 40px 25px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-align: center;
+            letter-spacing: -0.5px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        /* Progress Bar in Sidebar */
+        .progress-section {
+            padding: 20px 25px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .progress-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .progress-track {
+            height: 8px;
+            background: #f1f5f9;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        #progressFill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        #menu {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding: 20px 15px;
+        }
+
+        #menu::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        #menu::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .lecture-link {
+            padding: 16px 20px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #64748b;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid transparent;
+        }
+
+        .lecture-link:hover {
+            background: #f8fafc;
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .lecture-link.active {
+            background: #eef2ff;
+            color: var(--primary);
+            font-weight: 600;
+            border-color: #e0e7ff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+        }
+
+        .lecture-link.completed::after {
+            content: '✅';
+            font-size: 0.8rem;
+        }
+
+        /* Bonus Lesson Style */
+        .bonus-link {
+            border: 1px solid var(--bonus-color) !important;
+            background: rgba(168, 85, 247, 0.05) !important;
+            color: var(--bonus-color) !important;
+            opacity: 0.6;
+            cursor: not-allowed;
+            margin-top: 20px;
+        }
+        .bonus-link.unlocked {
+            opacity: 1;
+            cursor: pointer;
+            background: rgba(168, 85, 247, 0.15) !important;
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(168, 85, 247, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.5); }
+            100% { box-shadow: 0 0 5px rgba(168, 85, 247, 0.2); }
+        }
+
+        /* Main Content Styling */
+        .viewer-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            gap: 25px;
+            overflow-y: auto;
+        }
+
+        /* Video Container */
+        .video-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            background: #000;
+            display: none;
+        }
+
+        .pdf-frame {
+            width: 100%;
+            height: 600px;
+            border-radius: 20px;
+            border: none;
+            background: white;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .assignment-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        h2 { 
+            margin-top: 0; 
+            color: #1e293b; 
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .download-box {
+            background: linear-gradient(90deg, #ecfdf5 0%, #d1fae5 100%);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #a7f3d0;
+        }
+
+        .download-btn {
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        textarea {
+            width: 100%;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        .submit-btn {
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+            margin-bottom: 10px;
+        }
+
+        .complete-lesson-btn {
+            background: var(--accent);
+            margin-top: 10px;
+        }
+
+        /* AI Chatbot Widget */
+        .ai-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+            z-index: 100;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- 154-жол --> <div class="sidebar">
+<!-- 155-жол -->     <div class="header">
+<!-- 156-жол -->         <a href="menu.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: center; gap: 10px;">
+<!-- 157-жол -->             📊 DS Elite
+<!-- 158-жол -->         </a>
+<!-- 159-жол -->     </div>
+ 
+        
+        <div class="progress-section">
+            <div class="progress-label">
+                <span>Learning Progress</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+                <div id="progressFill"></div>
+            </div>
+        </div>
+
+        <div id="menu">
+            <!-- Lectures will be injected here -->
+        </div>
+    </div>
+
+    <div class="viewer-container">
+        <!-- Video Player -->
+        <div id="videoContainer" class="video-wrapper">
+            <iframe id="videoPlayer" width="100%" height="100%" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+
+        <!-- PDF Viewer -->
+        <embed id="pdfViewer" src="" type="application/pdf" class="pdf-frame" style="display: none;">
+        
+        <div id="taskArea" class="assignment-panel" style="display: none;">
+            <h2 id="currentTitle">📝 Assignment Details</h2>
+            
+            <div class="download-box" id="downloadBox">
+                <div style="display: flex; flex-direction: column;">
+                    <span id="taskName" style="color: #065f46; font-weight: 600; font-size: 1rem;">Lab Work File</span>
+                    <span style="font-size: 0.8rem; color: #059669;">Ready for download</span>
+                </div>
+                <a id="downloadLink" href="#" class="download-btn" download>📥 Download Docs</a>
+            </div>
+
+            <p id="taskText" style="font-size: 1rem; color: #475569; margin-bottom: 20px; line-height: 1.5;"></p>
+            
+            <form id="submissionForm" onsubmit="return false;">
+                <textarea name="student_comment" rows="3" placeholder="Add your notes or questions for the instructor..."></textarea>
+                
+                <div class="upload-group" style="border: 2px dashed #cbd5e1; padding: 20px; border-radius: 16px; text-align: center; margin-bottom: 15px;">
+                    <input type="file" required>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="alert('Тапсырма жіберілді!')">Submit Assignment</button>
+                <button type="button" id="completeBtn" class="submit-btn complete-lesson-btn">Complete Lesson ✅</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI Helper -->
+    <div class="ai-widget" onclick="alert('AI Mentor: Сәлем! Қандай көмек керек?')">🤖</div>
+
+    <script>
+        // Data Structure
+        const lectures = [
+            {
+                id: 1,
+                title: "Session 01 - Data visualization",
+                file: "Session_01_Data_Visualization_Central_Tendency.pdf",
+                video: "https://www.youtube.com/embed/ua-CiDNNj30", // Мысалы ретінде
+                labFile: "Lab_00_Excel_basics.docx",
+                task: "Analyze the dataset provided in the lab file. Focus on mean and median calculations."
+            },
+            {
+                id: 2,
+                title: "Session 02 - Dispersion measures",
+                file: "Session_02_Dispersion_Measures.pdf",
+                video: "https://www.youtube.com/embed/mK0X9vXfB0U",
+                labFile: "Session_01_mac.docx",
+                task: "Calculate variance and standard deviation for the distribution samples."
+            },
+            {
+                id: 3,
+                title: "Session 03 - Discrete probability",
+                file: "Session_03_Discrete_Probability_Distributions.pdf",
+                video: "https://www.youtube.com/embed/6m6W68q9E88",
+                labFile: "Labo_03_python.ipynb",
+                task: "Work through the Python notebook to visualize binomial distributions."
+            },
+            {
+                id: 4,
+                title: "Session 04 - Continuous Probability",
+                file: "Session_04_Continuoius_Probability_Distributions_Slides.pdf",
+                video: "https://www.youtube.com/embed/9Bv_Ube_Y_8",
+                labFile: "Session_03_Discrete_probability_distribution_demo.docx",
+                task: "Explain the Z-score logic using the examples in the lab document."
+            },
+            {
+                id: 5,
+                title: "Session 05 - Correlation & Regression",
+                file: "Session_05_Correlation_Linear_Regression_Slides.pdf",
+                video: "https://www.youtube.com/embed/zPG4NjIkCjc",
+                labFile: "Labo_06_python_for_data_science_Demo.ipynb",
+                task: "Build a simple linear regression model using the provided Python demo."
+            },
+            {
+                id: 6,
+                title: "Session 06 - Stationary Time series",
+                file: "Session_06_Stationary_Time_Series.pdf",
+                video: "https://www.youtube.com/embed/z8_D70H9N5k",
+                labFile:"Lab_06_Correlation_Linear_Regression_assignment.docx",
+                task: "Complete the correlation matrix task in the Word assignment."
+            },
+            {
+                id: 7,
+                title: "Session 07 - Non-stationary Time series",
+                file: "Session_07_Non-Stationary_Time_Series.pdf",
+                video: "https://www.youtube.com/embed/bXvN-0eXn4U",
+                labFile:"Lab_7_Stationairy Timeseries.docx",
+                task: "Implement the seasonal decomposition methods described in the lab."
+            },
+            {
+                id: 8,
+                title: "Session 08 - Inconsistent data",
+                file: "Session_08_Inconsistent_data_Slides.pdf",
+                video: "https://www.youtube.com/embed/h_L7uV06oTM",
+                labFile: "Lab_08_Non_stationary_time_series.docx",
+                task: "Identify outliers in the time series data using the Z-method."
+            },
+            {
+                id: 9,
+                title: "Session 09 - Inconsistent Data Lab",
+                file: "Labo_09_inconsistent_data_assignment.ipynb",
+                video: "https://www.youtube.com/embed/n_vquU6J_S4",
+                labFile: "Labo_09_Data_Preprocessing_solutions (1).ipynb",
+                task: "Apply data cleaning techniques to the messy dataset provided."
+            },
+            {
+                id: 10,
+                title: "Exam Information",
+                file: "Exam_Information_Data_Science.pdf",
+                video: "https://www.youtube.com/embed/uG6r5XfNl8U",
+                labFile:"Lab_10_repetition.docx",
+                task: "Review all previous lab works and complete the final repetition task."
+            },
+            {
+                id: 11,
+                title: "🎮 Final Project: Data Quest",
+                file: "Data_Science_Quest_Guide.pdf",
+                video: "https://www.youtube.com/embed/edjt4v9mGSw",
+                labFile: "Final_Quest_Dataset.csv",
+                task: "MISSION: Complete all levels to earn your Master Badge!"
+            },
+            {
+                id: 12,
+                title: "🔓 BONUS: Python Mastery (20 Videos)",
+                isBonus: true,
+                video: "https://www.youtube.com/embed/rfscVS0vtbw",
+                file: null,
+                labFile: null,
+                task: "Congratulations! You have successfully completed the Data Science Foundations. Now, it's time to dive deeper into Python!"
+            }
+        ];
+
+        let completedLessons = JSON.parse(localStorage.getItem('ds_progress')) || [];
+        let currentLessonId = null;
+
+        const menu = document.getElementById('menu');
+        const videoContainer = document.getElementById('videoContainer');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const viewer = document.getElementById('pdfViewer');
+        const taskArea = document.getElementById('taskArea');
+        const taskText = document.getElementById('taskText');
+        const downloadLink = document.getElementById('downloadLink');
+
+        function updateProgress() {
+            const mainLessonsCount = lectures.filter(l => !l.isBonus).length;
+            const completedCount = completedLessons.length;
+            const percent = Math.round((completedCount / mainLessonsCount) * 100);
+            
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressPercent').innerText = percent + '%';
+
+            // Check if bonus should be unlocked
+            if (percent >= 100) {
+                const bonusEl = document.querySelector('.bonus-link');
+                if (bonusEl) bonusEl.classList.add('unlocked');
+            }
+        }
+
+        function renderMenu() {
+            menu.innerHTML = '';
+            lectures.forEach((lec) => {
+                const div = document.createElement('div');
+                div.className = `lecture-link ${lec.isBonus ? 'bonus-link' : ''} ${completedLessons.includes(lec.id) ? 'completed' : ''}`;
+                if (lec.isBonus && (completedLessons.length < (lectures.length - 1))) {
+                    div.title = "Complete all lessons to unlock this course.";
+                }
+                div.innerHTML = `<span>${lec.title}</span>`;
+                
+                div.onclick = () => {
+                    if (lec.isBonus && (completedLessons.length < (lectures.length - 1))) {
+                        alert("Locked! Reach 100% progress to unlock");
+                        return;
+                    }
+                    loadLesson(lec);
+                    document.querySelectorAll('.lecture-link').forEach(el => el.classList.remove('active'));
+                    div.classList.add('active');
+                };
+                menu.appendChild(div);
+            });
+        }
+
+        function loadLesson(lec) {
+            currentLessonId = lec.id;
+            taskArea.style.display = 'block';
+            document.getElementById('currentTitle').innerText = lec.title;
+            
+            // Handle Video
+            if (lec.video) {
+                videoContainer.style.display = 'block';
+                videoPlayer.src = lec.video;
+            } else {
+                videoContainer.style.display = 'none';
+            }
+
+            // Handle PDF
+            if (lec.file) {
+                viewer.style.display = 'block';
+                viewer.src = lec.file;
+            } else {
+                viewer.style.display = 'none';
+            }
+
+            // Handle Tasks
+            taskText.innerText = lec.task;
+            if (lec.labFile) {
+                document.getElementById('downloadBox').style.display = 'flex';
+                downloadLink.href = lec.labFile;
+            } else {
+                document.getElementById('downloadBox').style.display = 'none';
+            }
+        }
+
+        document.getElementById('completeBtn').onclick = () => {
+            if (currentLessonId && !completedLessons.includes(currentLessonId)) {
+                const lesson = lectures.find(l => l.id === currentLessonId);
+                if (!lesson.isBonus) {
+                    completedLessons.push(currentLessonId);
+                    localStorage.setItem('ds_progress', JSON.stringify(completedLessons));
+                    renderMenu();
+                    updateProgress();
+                    alert("Lesson added to your progress!");
+                }
+            }
+        };
+
+        // Initialize
+        renderMenu();
+        updateProgress();
+    </script>
+</body>
+</html>
